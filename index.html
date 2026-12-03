@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Raja Mantri 2.0 - Cousins Live</title>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
   :root {
@@ -120,7 +121,7 @@
 <div class="container">
   <!-- HEADER -->
   <div class="header">
-    <div class="title">👑 Raja Mantri 2.0</div>
+    <div class="title">👑 Raja Mantri 2.0 <span style="font-size:10px;color:#34d399;">v2</span></div>
     <div style="display:flex; gap:6px;">
       <button class="btn-small" style="background:#334155;color:#fff;" onclick="toggleModal('rulesModal')">Rules ?</button>
       <button class="btn-small" style="background:var(--gold);color:#000;" onclick="toggleModal('scoreModal')">Scores 🏆</button>
@@ -130,12 +131,12 @@
   <!-- SCREEN 1: LOBBY -->
   <div id="lobbyScreen" class="card-box">
     <h3 style="color:var(--gold); margin-bottom:4px;">Cousins Live Room</h3>
-    <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">Chrome Browser mein kholein • Live Chat & Video Call</p>
+    <p style="font-size:12px; color:#34d399; margin-bottom:12px;">⚡ 5G Fast Server • Live Chat • Audio & Video Call</p>
 
     <label style="font-size:13px;">Apna Naam Likhein:</label>
     <input type="text" id="playerName" placeholder="Jaise: Asjad Bhai">
 
-    <button class="btn-gold" onclick="createRoom()">👑 Naya Room Banayein (Host)</button>
+    <button class="btn-gold" id="createBtn" onclick="createRoom()">👑 Naya Room Banayein (Host)</button>
 
     <div style="text-align:center; margin:12px 0; font-size:12px; color:#94a3b8;">— YA COUSIN KA ROOM JOIN KAREIN —</div>
 
@@ -144,7 +145,7 @@
     <p id="connStatus" style="font-size:12px; color:#fbbf24; margin-top:10px; text-align:center; line-height:1.4;"></p>
   </div>
 
-  <!-- SCREEN 2: WAITING & GAME ARENA -->
+  <!-- SCREEN 2: GAME ARENA -->
   <div id="gameScreen" class="hidden" style="flex:1; display:flex; flex-direction:column;">
     
     <!-- AUDIO / VIDEO CALL BAR -->
@@ -210,25 +211,19 @@
 </div>
 
 <script>
-  let peer = null;
-  let myId = '';
+  const BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ];
+
+  let mqttClient = null;
+  let myId = 'u_' + Math.random().toString(36).substring(2, 9);
   let myName = '';
   let roomCode = '';
   let isHost = false;
 
-  const peerConfig = {
-    config: {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun.cloudflare.com:3478' }
-      ]
-    }
-  };
-
-  let hostConns = {};
   let serverState = {
+    createdAt: 0,
     started: false,
     round: 0,
     maxRounds: 5,
@@ -238,8 +233,10 @@
     players: []
   };
 
-  let hostConn = null;
   let clientView = null;
+
+  // WebRTC Media Call
+  let peer = null;
   let localStream = null;
   let micOn = false, camOn = false;
 
@@ -257,18 +254,6 @@
     }
   };
 
-  // Keep host connection alive after switching to WhatsApp
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && peer && !peer.destroyed && peer.disconnected) {
-      peer.reconnect();
-    }
-  });
-  setInterval(() => {
-    if (peer && !peer.destroyed && peer.disconnected) {
-      peer.reconnect();
-    }
-  }, 4000);
-
   function toggleModal(id) {
     document.getElementById(id).classList.toggle('hidden');
   }
@@ -279,65 +264,122 @@
     return val;
   }
 
+  function topic(sub) {
+    return `rm2026_live/${roomCode}/${sub}`;
+  }
+
+  function connectRelay(brokerIdx, onReady) {
+    document.getElementById('connStatus').innerText = "Fast server se connect ho rahe hain...";
+    if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
+
+    let connected = false;
+    mqttClient = mqtt.connect(BROKERS[brokerIdx], {
+      clientId: 'rm_' + myId + '_' + Date.now(),
+      clean: true,
+      connectTimeout: 5000,
+      reconnectPeriod: 2000
+    });
+
+    const fallbackTimer = setTimeout(() => {
+      if (!connected) {
+        if (brokerIdx + 1 < BROKERS.length) {
+          connectRelay(brokerIdx + 1, onReady);
+        } else {
+          document.getElementById('createBtn').disabled = false;
+          document.getElementById('joinBtn').disabled = false;
+          document.getElementById('connStatus').innerText = "❌ Internet slow hai, dobara try karein.";
+        }
+      }
+    }, 5500);
+
+    mqttClient.on('connect', () => {
+      if (connected) return;
+      connected = true;
+      clearTimeout(fallbackTimer);
+      onReady();
+    });
+
+    mqttClient.on('message', (t, payload) => {
+      try {
+        const data = JSON.parse(payload.toString());
+        handleRelayMessage(t, data);
+      } catch (e) {}
+    });
+  }
+
   // ================= HOST LOGIC =================
   function createRoom() {
     myName = getName();
     if (!myName) return;
     isHost = true;
     roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-    document.getElementById('connStatus').innerText = "Room ban raha hai...";
+    document.getElementById('createBtn').disabled = true;
 
-    peer = new Peer('rm2-' + roomCode, peerConfig);
-    peer.on('open', (id) => {
-      myId = id;
-      serverState.players = [{ id: myId, name: myName, score: 0, role: '', revealed: false }];
+    connectRelay(0, () => {
+      mqttClient.subscribe(topic('action'));
+      mqttClient.subscribe(topic('chat'));
+
+      serverState = {
+        createdAt: Date.now(),
+        started: false,
+        round: 0,
+        maxRounds: 5,
+        roundOver: false,
+        jasoosUsed: false,
+        banner: "Cousins ke join hone ka intezar hai (Kam se kam 4 players)...",
+        players: [{ id: myId, name: myName, score: 0, role: '', revealed: false }]
+      };
+
       enterArena();
-      appendChat("System", `✅ Room #${roomCode} ready hai! WhatsApp Invite bhej kar yahi screen khuli rakhein.`);
-      broadcastState();
-    });
-
-    peer.on('connection', (conn) => {
-      conn.on('open', () => {
-        hostConns[conn.peer] = conn;
-      });
-      conn.on('data', (data) => handleHostReceive(conn, data));
-      conn.on('close', () => {
-        const leftPlayer = serverState.players.find(p => p.id === conn.peer);
-        delete hostConns[conn.peer];
-        serverState.players = serverState.players.filter(p => p.id !== conn.peer);
-        if (leftPlayer) broadcastChat("System", `${leftPlayer.name} ne room chhod diya.`);
-        broadcastState();
-      });
-    });
-
-    peer.on('call', handleIncomingCall);
-    peer.on('error', (err) => {
-      if (err.type === 'unavailable-id') {
-        createRoom();
-      } else {
-        document.getElementById('connStatus').innerText = "Network issue: " + err.type;
-      }
+      initVoicePeer();
+      publishState();
+      postChat("System", `✅ Room #${roomCode} ready hai! WhatsApp Invite bhejein.`);
     });
   }
 
-  function handleHostReceive(conn, data) {
-    hostConns[conn.peer] = conn;
-    if (data.type === 'JOIN') {
-      if (!serverState.players.find(p => p.id === conn.peer)) {
-        serverState.players.push({ id: conn.peer, name: data.name, score: 0, role: '', revealed: false });
+  function publishState() {
+    clientView = serverState;
+    renderGame();
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish(topic('state'), JSON.stringify(serverState), { retain: true });
+    }
+  }
+
+  function handleRelayMessage(t, data) {
+    if (t === topic('chat')) {
+      appendChat(data.sender, data.text, data.senderId === myId);
+      return;
+    }
+
+    if (!isHost && t === topic('state')) {
+      // Check if room is valid and active (within 3 hours)
+      if (!data || !data.players || data.players.length === 0 || (Date.now() - data.createdAt > 10800000)) {
+        return;
       }
-      broadcastChat("System", `🎉 ${data.name} room mein aa gaya!`);
-      broadcastState();
-    } else if (data.type === 'CHAT') {
-      broadcastChat(data.sender, data.text);
-    } else if (data.type === 'CATCH_CHOR') {
-      processCatch(conn.peer, data.targetId);
-    } else if (data.type === 'JASOOS_PEEK') {
-      const target = serverState.players.find(p => p.id === data.targetId);
-      if (target && !serverState.jasoosUsed) {
-        serverState.jasoosUsed = true;
-        conn.send({ type: 'PEEK_RESULT', name: target.name, role: target.role });
-        broadcastState();
+      clientView = data;
+      if (!document.getElementById('lobbyScreen').classList.contains('hidden')) {
+        enterArena();
+        initVoicePeer();
+        mqttClient.publish(topic('action'), JSON.stringify({ type: 'JOIN', id: myId, name: myName }));
+      }
+      renderGame();
+      return;
+    }
+
+    if (isHost && t === topic('action')) {
+      if (data.type === 'JOIN') {
+        if (!serverState.players.find(p => p.id === data.id)) {
+          serverState.players.push({ id: data.id, name: data.name, score: 0, role: '', revealed: false });
+          postChat("System", `🎉 ${data.name} room mein aa gaya!`);
+          publishState();
+        }
+      } else if (data.type === 'CATCH_CHOR') {
+        processCatch(data.mantriId, data.targetId);
+      } else if (data.type === 'JASOOS_PEEK') {
+        if (!serverState.jasoosUsed) {
+          serverState.jasoosUsed = true;
+          publishState();
+        }
       }
     }
   }
@@ -373,8 +415,8 @@
     const mantri = serverState.players.find(p => p.role === "Mantri");
     serverState.banner = `👑 ${raja.name}: "Mantri ${mantri.name}, Chor ka pata lagao!"`;
 
-    broadcastChat("System", `🎲 Round ${serverState.round}: 👑 ${raja.name} Raja aur 🧐 ${mantri.name} Mantri bane hain!`);
-    broadcastState();
+    postChat("System", `🎲 Round ${serverState.round}: 👑 ${raja.name} Raja aur 🧐 ${mantri.name} Mantri bane hain!`);
+    publishState();
   }
 
   function processCatch(mantriId, targetId) {
@@ -413,104 +455,32 @@
     }
 
     serverState.banner = msg;
-    broadcastChat("Result", msg);
-    broadcastState();
-  }
-
-  function broadcastState() {
-    serverState.players.forEach(receiver => {
-      const sanitizedPlayers = serverState.players.map(p => ({
-        id: p.id,
-        name: p.name,
-        score: p.score,
-        revealed: p.revealed,
-        role: (p.id === receiver.id || p.revealed || serverState.roundOver) ? p.role : "SECRET"
-      }));
-
-      const payload = {
-        type: 'STATE',
-        state: {
-          started: serverState.started,
-          round: serverState.round,
-          maxRounds: serverState.maxRounds,
-          roundOver: serverState.roundOver,
-          jasoosUsed: serverState.jasoosUsed,
-          banner: serverState.banner,
-          players: sanitizedPlayers
-        }
-      };
-
-      if (receiver.id === myId) {
-        clientView = payload.state;
-        renderGame();
-      } else if (hostConns[receiver.id] && hostConns[receiver.id].open) {
-        hostConns[receiver.id].send(payload);
-      }
-    });
-  }
-
-  function broadcastChat(sender, text) {
-    const packet = { type: 'CHAT', sender, text };
-    appendChat(sender, text, sender === myName);
-    Object.values(hostConns).forEach(c => { if (c.open) c.send(packet); });
+    postChat("Result", msg);
+    publishState();
   }
 
   // ================= CLIENT LOGIC =================
-  function joinRoom(isRetry = false) {
+  function joinRoom() {
     myName = getName();
     if (!myName) return;
     roomCode = document.getElementById('joinCodeInput').value.trim();
     if (roomCode.length !== 4) { alert("4-digit Room Code sahi se dalein!"); return; }
 
+    isHost = false;
     document.getElementById('joinBtn').disabled = true;
-    document.getElementById('connStatus').innerText = isRetry
-      ? "Dobara connect kar rahe hain..."
-      : "Room #" + roomCode + " se connect ho rahe hain...";
 
-    if (peer) peer.destroy();
-    peer = new Peer(peerConfig);
+    connectRelay(0, () => {
+      document.getElementById('connStatus').innerText = `Room #${roomCode} check kar rahe hain...`;
+      mqttClient.subscribe(topic('state'));
+      mqttClient.subscribe(topic('chat'));
 
-    let connected = false;
-    const timeoutTimer = setTimeout(() => {
-      if (!connected) {
-        if (!isRetry) {
-          joinRoom(true);
-        } else {
+      setTimeout(() => {
+        if (!clientView) {
           document.getElementById('joinBtn').disabled = false;
           document.getElementById('connStatus').innerText =
-            "❌ Connect nahi ho paya! Host (Asjad) ka screen khula hona chahiye, aur is link ko Chrome browser mein kholein.";
+            `❌ Room #${roomCode} nahi mila! Host se naya Room Code lein.`;
         }
-      }
-    }, 6000);
-
-    peer.on('open', (id) => {
-      myId = id;
-      hostConn = peer.connect('rm2-' + roomCode, { reliable: true });
-      hostConn.on('open', () => {
-        connected = true;
-        clearTimeout(timeoutTimer);
-        hostConn.send({ type: 'JOIN', name: myName });
-        enterArena();
-      });
-      hostConn.on('data', (data) => {
-        if (data.type === 'STATE') {
-          clientView = data.state;
-          renderGame();
-        } else if (data.type === 'CHAT') {
-          if (data.sender !== myName) appendChat(data.sender, data.text, false);
-        } else if (data.type === 'PEEK_RESULT') {
-          alert(`🕵️ Jasoos Power: ${data.name} ki parchi "${data.role}" hai!`);
-        }
-      });
-      hostConn.on('close', () => alert("Host ne room band kar diya!"));
-    });
-
-    peer.on('call', handleIncomingCall);
-    peer.on('error', (err) => {
-      clearTimeout(timeoutTimer);
-      document.getElementById('joinBtn').disabled = false;
-      document.getElementById('connStatus').innerText =
-        "❌ Room #" + roomCode + " nahi mila! Host se kahein apni game screen khuli rakhein aur link Chrome mein kholein.";
+      }, 4500);
     });
   }
 
@@ -520,17 +490,18 @@
     document.getElementById('roomCodeDisplay').innerText = `Room #${roomCode}`;
   }
 
+  function postChat(sender, text) {
+    if (mqttClient && mqttClient.connected) {
+      mqttClient.publish(topic('chat'), JSON.stringify({ sender, senderId: myId, text }));
+    }
+  }
+
   function sendChat() {
     const inp = document.getElementById('chatInput');
     const txt = inp.value.trim();
     if (!txt) return;
     inp.value = '';
-    if (isHost) {
-      broadcastChat(myName, txt);
-    } else if (hostConn && hostConn.open) {
-      appendChat(myName, txt, true);
-      hostConn.send({ type: 'CHAT', sender: myName, text: txt });
-    }
+    postChat(myName, txt);
   }
 
   function appendChat(sender, text, isMine) {
@@ -543,18 +514,22 @@
   }
 
   function triggerCatch(targetId) {
-    if (isHost) processCatch(myId, targetId);
-    else hostConn.send({ type: 'CATCH_CHOR', targetId });
+    if (isHost) {
+      processCatch(myId, targetId);
+    } else {
+      mqttClient.publish(topic('action'), JSON.stringify({ type: 'CATCH_CHOR', mantriId: myId, targetId }));
+    }
   }
 
   function triggerPeek(targetId) {
+    const target = clientView.players.find(p => p.id === targetId);
+    if (!target) return;
+    alert(`🕵️ Jasoos Power: ${target.name} ki parchi "${target.role}" hai!`);
     if (isHost) {
-      const target = serverState.players.find(p => p.id === targetId);
       serverState.jasoosUsed = true;
-      alert(`🕵️ Jasoos Power: ${target.name} ki parchi "${target.role}" hai!`);
-      broadcastState();
+      publishState();
     } else {
-      hostConn.send({ type: 'JASOOS_PEEK', targetId });
+      mqttClient.publish(topic('action'), JSON.stringify({ type: 'JASOOS_PEEK' }));
     }
   }
 
@@ -589,12 +564,13 @@
     clientView.players.forEach(p => {
       const div = document.createElement('div');
       div.className = 'parchi' + (p.id === myId ? ' me' : '');
+      const isVisible = (p.id === myId || p.revealed || clientView.roundOver);
       const roleText = !clientView.started
         ? "⏳ Ready"
-        : (p.role === "SECRET" ? "🎴 Secret Parchi" : `${getRoleIcon(p.role)} ${p.role}`);
+        : (!isVisible ? "🎴 Secret Parchi" : `${getRoleIcon(p.role)} ${p.role}`);
 
       let btn = '';
-      if (clientView.started && !clientView.roundOver && p.role === "SECRET" && p.id !== myId) {
+      if (clientView.started && !clientView.roundOver && !isVisible && p.id !== myId) {
         if (amIMantri) {
           btn = `<button class="catch-btn" onclick="triggerCatch('${p.id}')">👉 Ye Chor Hai!</button>`;
         } else if (amIJasoos && !clientView.jasoosUsed) {
@@ -622,11 +598,31 @@
   function shareOnWhatsApp() {
     const baseUrl = window.location.href.split('?')[0];
     const inviteLink = `${baseUrl}?room=${roomCode}`;
-    const text = `👑 *Raja Mantri 2.0* khelne aao! (Chrome mein kholein)\n\n🔑 Room Code: *${roomCode}*\n🔗 Direct Link: ${inviteLink}`;
+    const text = `👑 *Raja Mantri 2.0* khelne aao!\n\n🔑 Room Code: *${roomCode}*\n🔗 Direct Link: ${inviteLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   }
 
-  // ================= LIVE AUDIO / VIDEO CALL (WEBRTC) =================
+  // ================= LIVE AUDIO / VIDEO CALL =================
+  function initVoicePeer() {
+    try {
+      peer = new Peer('rmcall_' + roomCode + '_' + myId, {
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      });
+      peer.on('call', (call) => {
+        call.answer(localStream || undefined);
+        call.on('stream', (remStream) => {
+          const senderId = call.peer.split('_').slice(2).join('_');
+          attachStreamToBox(senderId, remStream, false);
+        });
+      });
+    } catch (e) {}
+  }
+
   function updateCallStrip() {
     if (!clientView) return;
     const strip = document.getElementById('videoStrip');
@@ -651,10 +647,10 @@
         localStream = await navigator.mediaDevices.getUserMedia({ audio: micOn, video: camOn });
         attachStreamToBox(myId, localStream, true);
 
-        if (clientView) {
+        if (clientView && peer) {
           clientView.players.forEach(p => {
             if (p.id !== myId) {
-              const call = peer.call(p.id, localStream);
+              const call = peer.call('rmcall_' + roomCode + '_' + p.id, localStream);
               if (call) {
                 call.on('stream', (remStream) => attachStreamToBox(p.id, remStream, false));
               }
@@ -679,16 +675,9 @@
     }
   }
 
-  function handleIncomingCall(call) {
-    call.answer(localStream || undefined);
-    call.on('stream', (remoteStream) => {
-      attachStreamToBox(call.peer, remoteStream, false);
-    });
-  }
-
-  function attachStreamToBox(peerId, stream, isMuted) {
+  function attachStreamToBox(playerId, stream, isMuted) {
     updateCallStrip();
-    const box = document.getElementById('cam-' + peerId);
+    const box = document.getElementById('cam-' + playerId);
     if (!box) return;
     let vid = box.querySelector('video');
     if (!vid) {
