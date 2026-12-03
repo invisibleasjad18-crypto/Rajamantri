@@ -22,38 +22,38 @@
     display: flex;
     flex-direction: column;
   }
-  .container { max-width: 480px; width: 100%; margin: 0 auto; padding: 12px; flex: 1; display: flex; flex-direction: column; }
+  .container { max-width: 480px; width: 100%; margin: 0 auto; padding: 10px 12px; flex: 1; display: flex; flex-direction: column; }
 
   .header {
     display: flex; justify-content: space-between; align-items: center;
-    background: rgba(255,255,255,0.08); padding: 10px 14px; border-radius: 14px;
-    border: 1px solid rgba(251,191,36,0.3); margin-bottom: 10px;
+    background: rgba(255,255,255,0.08); padding: 8px 12px; border-radius: 12px;
+    border: 1px solid rgba(251,191,36,0.3); margin-bottom: 8px;
   }
-  .title { font-size: 17px; font-weight: 800; color: var(--gold); }
+  .title { font-size: 16px; font-weight: 800; color: var(--gold); }
   .badge { background: var(--accent); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
 
   .card-box {
     background: var(--card); padding: 18px; border-radius: 18px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
-    margin-top: 14px;
+    margin-top: 10px;
   }
   input {
-    width: 100%; padding: 12px; margin: 6px 0 12px; border-radius: 10px;
+    width: 100%; padding: 11px; margin: 6px 0 12px; border-radius: 10px;
     border: 1px solid #4f46e5; background: #0f172a; color: white; font-size: 15px;
   }
   button {
-    width: 100%; padding: 12px; border: none; border-radius: 12px;
+    width: 100%; padding: 11px; border: none; border-radius: 12px;
     font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s;
   }
   .btn-gold { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #111; }
   .btn-pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: white; }
   .btn-green { background: #10b981; color: #052e16; }
-  .btn-small { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-small { width: auto; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 
   /* Call Bar */
   .call-bar {
-    background: rgba(0,0,0,0.35); border-radius: 14px; padding: 8px 10px;
-    margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(0,0,0,0.35); border-radius: 12px; padding: 8px 10px;
+    margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.1);
   }
   .call-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
   .call-controls { display: flex; gap: 6px; }
@@ -61,45 +61,48 @@
   .ctrl-btn.active { background: var(--green); color: #000; }
   .video-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
   .cam-box {
-    min-width: 72px; height: 72px; background: #0f172a; border-radius: 12px;
+    min-width: 66px; height: 66px; background: #0f172a; border-radius: 10px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     border: 2px solid #4f46e5; position: relative; overflow: hidden; font-size: 11px; text-align: center;
   }
   .cam-box video { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
-  .cam-label { position: relative; z-index: 2; background: rgba(0,0,0,0.6); padding: 2px 5px; border-radius: 6px; }
+  .cam-label { position: relative; z-index: 2; background: rgba(0,0,0,0.65); padding: 2px 5px; border-radius: 6px; }
 
   /* Game Area */
   .status-banner {
     background: rgba(251,191,36,0.15); border: 1px solid var(--gold);
-    color: #fde68a; padding: 10px; border-radius: 12px; text-align: center;
-    font-size: 13px; font-weight: 600; margin-bottom: 10px; line-height: 1.4;
+    color: #fde68a; padding: 9px; border-radius: 10px; text-align: center;
+    font-size: 13px; font-weight: 600; margin-bottom: 8px; line-height: 1.35;
   }
-  .players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .parchi {
     background: linear-gradient(145deg, #2e2a6b, #1a1744);
-    border: 2px solid rgba(255,255,255,0.15); border-radius: 14px;
-    padding: 10px; text-align: center;
+    border: 2px solid rgba(255,255,255,0.15); border-radius: 12px;
+    padding: 9px; text-align: center;
   }
   .parchi.me { border-color: var(--gold); }
   .role-tag {
-    display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 8px;
-    background: rgba(255,255,255,0.1); font-weight: bold; font-size: 13px;
+    display: inline-block; margin-top: 5px; padding: 4px 9px; border-radius: 8px;
+    background: rgba(255,255,255,0.1); font-weight: bold; font-size: 12px;
   }
-  .catch-btn { margin-top: 8px; background: #ef4444; color: white; padding: 6px; font-size: 12px; border-radius: 8px; }
+  .catch-btn { margin-top: 7px; background: #ef4444; color: white; padding: 6px; font-size: 12px; border-radius: 8px; }
 
   /* Chat Box */
   .chat-box {
-    background: rgba(15,23,42,0.85); border-radius: 14px; padding: 10px;
-    border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column;
-    height: 185px; margin-top: auto;
+    background: rgba(15,23,42,0.92); border-radius: 12px; padding: 8px;
+    border: 1px solid rgba(255,255,255,0.15); display: flex; flex-direction: column;
+    margin-top: 6px;
   }
-  .chat-messages { flex: 1; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
-  .msg { background: rgba(255,255,255,0.08); padding: 6px 10px; border-radius: 10px; max-width: 85%; word-wrap: break-word; }
+  .chat-messages {
+    min-height: 95px; max-height: 135px; overflow-y: auto;
+    font-size: 13px; display: flex; flex-direction: column; gap: 5px; padding-right: 4px;
+  }
+  .msg { background: rgba(255,255,255,0.1); padding: 5px 9px; border-radius: 9px; max-width: 85%; word-wrap: break-word; }
   .msg.mine { background: #4f46e5; align-self: flex-end; }
   .msg b { color: var(--gold); font-size: 11px; display: block; }
-  .chat-input-row { display: flex; gap: 6px; margin-top: 8px; }
-  .chat-input-row input { margin: 0; padding: 8px 10px; font-size: 13px; }
-  .chat-input-row button { width: auto; padding: 0 14px; background: var(--gold); color: #000; }
+  .chat-input-row { display: flex; gap: 6px; margin-top: 6px; }
+  .chat-input-row input { flex: 1; width: auto; margin: 0; padding: 8px 10px; font-size: 13px; }
+  .chat-input-row button { width: auto; padding: 0 14px; background: var(--gold); color: #000; border-radius: 9px; }
 
   .hidden { display: none !important; }
   .modal {
@@ -127,7 +130,7 @@
   <!-- SCREEN 1: LOBBY -->
   <div id="lobbyScreen" class="card-box">
     <h3 style="color:var(--gold); margin-bottom:4px;">Cousins Live Room</h3>
-    <p style="font-size:12px; color:#cbd5e1; margin-bottom:14px;">No App Download • Live Chat • Audio & Video Call</p>
+    <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px;">Chrome Browser mein kholein • Live Chat & Video Call</p>
 
     <label style="font-size:13px;">Apna Naam Likhein:</label>
     <input type="text" id="playerName" placeholder="Jaise: Asjad Bhai">
@@ -137,8 +140,8 @@
     <div style="text-align:center; margin:12px 0; font-size:12px; color:#94a3b8;">— YA COUSIN KA ROOM JOIN KAREIN —</div>
 
     <input type="number" id="joinCodeInput" placeholder="4-Digit Room Code (Jaise: 4821)">
-    <button class="btn-pink" onclick="joinRoom()">🔗 Room Join Karein</button>
-    <p id="connStatus" style="font-size:12px; color:#fbbf24; margin-top:10px; text-align:center;"></p>
+    <button class="btn-pink" id="joinBtn" onclick="joinRoom()">🔗 Room Join Karein</button>
+    <p id="connStatus" style="font-size:12px; color:#fbbf24; margin-top:10px; text-align:center; line-height:1.4;"></p>
   </div>
 
   <!-- SCREEN 2: WAITING & GAME ARENA -->
@@ -158,7 +161,7 @@
 
     <!-- INVITE & ROUND BAR -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span id="roundLabel" class="badge">Waiting Lobby</span>
+      <span id="roundLabel" class="badge">Players: 1</span>
       <button class="btn-small btn-green" onclick="shareOnWhatsApp()">📲 WhatsApp Invite</button>
     </div>
 
@@ -168,7 +171,7 @@
     <div id="playersGrid" class="players-grid"></div>
 
     <!-- HOST CONTROLS -->
-    <button id="hostStartBtn" class="btn-gold hidden" style="margin-bottom:8px;" onclick="hostStartRound()">🎲 Game / Agla Round Shuru Karein</button>
+    <button id="hostStartBtn" class="btn-gold hidden" style="margin-bottom:6px;" onclick="hostStartRound()">🎲 Game / Agla Round Shuru Karein</button>
 
     <!-- LIVE GROUP CHAT -->
     <div class="chat-box">
@@ -213,7 +216,17 @@
   let roomCode = '';
   let isHost = false;
 
-  // Host state
+  const peerConfig = {
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' }
+      ]
+    }
+  };
+
   let hostConns = {};
   let serverState = {
     started: false,
@@ -222,17 +235,13 @@
     roundOver: false,
     jasoosUsed: false,
     banner: "Cousins ke join hone ka intezar hai (Kam se kam 4 players)...",
-    players: [] // { id, name, score, role, revealed }
+    players: []
   };
 
-  // Client state
   let hostConn = null;
   let clientView = null;
-
-  // Media Call state
   let localStream = null;
   let micOn = false, camOn = false;
-  let activeCalls = {};
 
   const dares = [
     "Group call par 10 second tak murge ki awaaz nikalo! 🐓",
@@ -241,13 +250,24 @@
     "Sabse bade cousin ki tarif mein 2 line shayari sunao! 🎤"
   ];
 
-  // Auto-fill Room Code if opened via WhatsApp Invite link (?room=1234)
   window.onload = () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('room')) {
       document.getElementById('joinCodeInput').value = params.get('room');
     }
   };
+
+  // Keep host connection alive after switching to WhatsApp
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && peer && !peer.destroyed && peer.disconnected) {
+      peer.reconnect();
+    }
+  });
+  setInterval(() => {
+    if (peer && !peer.destroyed && peer.disconnected) {
+      peer.reconnect();
+    }
+  }, 4000);
 
   function toggleModal(id) {
     document.getElementById(id).classList.toggle('hidden');
@@ -267,15 +287,19 @@
     roomCode = Math.floor(1000 + Math.random() * 9000).toString();
     document.getElementById('connStatus').innerText = "Room ban raha hai...";
 
-    peer = new Peer('rm2-' + roomCode);
+    peer = new Peer('rm2-' + roomCode, peerConfig);
     peer.on('open', (id) => {
       myId = id;
       serverState.players = [{ id: myId, name: myName, score: 0, role: '', revealed: false }];
       enterArena();
+      appendChat("System", `✅ Room #${roomCode} ready hai! WhatsApp Invite bhej kar yahi screen khuli rakhein.`);
       broadcastState();
     });
 
     peer.on('connection', (conn) => {
+      conn.on('open', () => {
+        hostConns[conn.peer] = conn;
+      });
       conn.on('data', (data) => handleHostReceive(conn, data));
       conn.on('close', () => {
         const leftPlayer = serverState.players.find(p => p.id === conn.peer);
@@ -287,12 +311,18 @@
     });
 
     peer.on('call', handleIncomingCall);
-    peer.on('error', (err) => alert("Network error: " + err.type));
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        createRoom();
+      } else {
+        document.getElementById('connStatus').innerText = "Network issue: " + err.type;
+      }
+    });
   }
 
   function handleHostReceive(conn, data) {
+    hostConns[conn.peer] = conn;
     if (data.type === 'JOIN') {
-      hostConns[conn.peer] = conn;
       if (!serverState.players.find(p => p.id === conn.peer)) {
         serverState.players.push({ id: conn.peer, name: data.name, score: 0, role: '', revealed: false });
       }
@@ -318,7 +348,6 @@
       return;
     }
     if (serverState.round >= serverState.maxRounds && serverState.roundOver) {
-      // Reset for new match
       serverState.round = 0;
       serverState.players.forEach(p => p.score = 0);
     }
@@ -389,7 +418,6 @@
   }
 
   function broadcastState() {
-    // Send personalized view to each player (hiding others' secret roles)
     serverState.players.forEach(receiver => {
       const sanitizedPlayers = serverState.players.map(p => ({
         id: p.id,
@@ -415,7 +443,7 @@
       if (receiver.id === myId) {
         clientView = payload.state;
         renderGame();
-      } else if (hostConns[receiver.id]) {
+      } else if (hostConns[receiver.id] && hostConns[receiver.id].open) {
         hostConns[receiver.id].send(payload);
       }
     });
@@ -424,23 +452,43 @@
   function broadcastChat(sender, text) {
     const packet = { type: 'CHAT', sender, text };
     appendChat(sender, text, sender === myName);
-    Object.values(hostConns).forEach(c => c.send(packet));
+    Object.values(hostConns).forEach(c => { if (c.open) c.send(packet); });
   }
 
   // ================= CLIENT LOGIC =================
-  function joinRoom() {
+  function joinRoom(isRetry = false) {
     myName = getName();
     if (!myName) return;
     roomCode = document.getElementById('joinCodeInput').value.trim();
     if (roomCode.length !== 4) { alert("4-digit Room Code sahi se dalein!"); return; }
 
-    document.getElementById('connStatus').innerText = "Room se connect ho rahe hain...";
-    peer = new Peer();
+    document.getElementById('joinBtn').disabled = true;
+    document.getElementById('connStatus').innerText = isRetry
+      ? "Dobara connect kar rahe hain..."
+      : "Room #" + roomCode + " se connect ho rahe hain...";
+
+    if (peer) peer.destroy();
+    peer = new Peer(peerConfig);
+
+    let connected = false;
+    const timeoutTimer = setTimeout(() => {
+      if (!connected) {
+        if (!isRetry) {
+          joinRoom(true);
+        } else {
+          document.getElementById('joinBtn').disabled = false;
+          document.getElementById('connStatus').innerText =
+            "❌ Connect nahi ho paya! Host (Asjad) ka screen khula hona chahiye, aur is link ko Chrome browser mein kholein.";
+        }
+      }
+    }, 6000);
 
     peer.on('open', (id) => {
       myId = id;
-      hostConn = peer.connect('rm2-' + roomCode);
+      hostConn = peer.connect('rm2-' + roomCode, { reliable: true });
       hostConn.on('open', () => {
+        connected = true;
+        clearTimeout(timeoutTimer);
         hostConn.send({ type: 'JOIN', name: myName });
         enterArena();
       });
@@ -458,8 +506,11 @@
     });
 
     peer.on('call', handleIncomingCall);
-    peer.on('error', () => {
-      document.getElementById('connStatus').innerText = "❌ Room nahi mila! Code check karein.";
+    peer.on('error', (err) => {
+      clearTimeout(timeoutTimer);
+      document.getElementById('joinBtn').disabled = false;
+      document.getElementById('connStatus').innerText =
+        "❌ Room #" + roomCode + " nahi mila! Host se kahein apni game screen khuli rakhein aur link Chrome mein kholein.";
     });
   }
 
@@ -476,7 +527,7 @@
     inp.value = '';
     if (isHost) {
       broadcastChat(myName, txt);
-    } else if (hostConn) {
+    } else if (hostConn && hostConn.open) {
       appendChat(myName, txt, true);
       hostConn.send({ type: 'CHAT', sender: myName, text: txt });
     }
@@ -523,7 +574,6 @@
       : `Players: ${clientView.players.length}`;
     document.getElementById('statusBanner').innerText = clientView.banner;
 
-    // Host Start / Next Round Button
     const hostBtn = document.getElementById('hostStartBtn');
     if (isHost && (!clientView.started || clientView.roundOver)) {
       hostBtn.classList.remove('hidden');
@@ -534,7 +584,6 @@
       hostBtn.classList.add('hidden');
     }
 
-    // Render Parchis
     const grid = document.getElementById('playersGrid');
     grid.innerHTML = '';
     clientView.players.forEach(p => {
@@ -562,7 +611,6 @@
       grid.appendChild(div);
     });
 
-    // Update Scoreboard Modal
     const sorted = [...clientView.players].sort((a, b) => b.score - a.score);
     document.getElementById('scoreList').innerHTML = sorted.map((p, i) =>
       `<div>${i + 1}. <b>${p.name}</b> — <span style="color:var(--gold);">${p.score} pts</span></div>`
@@ -574,7 +622,7 @@
   function shareOnWhatsApp() {
     const baseUrl = window.location.href.split('?')[0];
     const inviteLink = `${baseUrl}?room=${roomCode}`;
-    const text = `👑 *Raja Mantri 2.0* khelne aao! Koi app download nahi karni.\n\n🔑 Room Code: *${roomCode}*\n🔗 Direct Link: ${inviteLink}`;
+    const text = `👑 *Raja Mantri 2.0* khelne aao! (Chrome mein kholein)\n\n🔑 Room Code: *${roomCode}*\n🔗 Direct Link: ${inviteLink}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
   }
 
@@ -603,7 +651,6 @@
         localStream = await navigator.mediaDevices.getUserMedia({ audio: micOn, video: camOn });
         attachStreamToBox(myId, localStream, true);
 
-        // Call all connected cousins with updated stream
         if (clientView) {
           clientView.players.forEach(p => {
             if (p.id !== myId) {
