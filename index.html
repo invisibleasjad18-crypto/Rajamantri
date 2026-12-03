@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raja Mantri 2.0 - Cousins Live</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #0f0c29;
+    --card: #1e1b4b;
+    --gold: #fbbf24;
+    --accent: #ec4899;
+    --green: #10b981;
+    --text: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body {
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .container { max-width: 480px; width: 100%; margin: 0 auto; padding: 12px; flex: 1; display: flex; flex-direction: column; }
+
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.08); padding: 10px 14px; border-radius: 14px;
+    border: 1px solid rgba(251,191,36,0.3); margin-bottom: 10px;
+  }
+  .title { font-size: 17px; font-weight: 800; color: var(--gold); }
+  .badge { background: var(--accent); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+
+  .card-box {
+    background: var(--card); padding: 18px; border-radius: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+    margin-top: 14px;
+  }
+  input {
+    width: 100%; padding: 12px; margin: 6px 0 12px; border-radius: 10px;
+    border: 1px solid #4f46e5; background: #0f172a; color: white; font-size: 15px;
+  }
+  button {
+    width: 100%; padding: 12px; border: none; border-radius: 12px;
+    font-size: 14px; font-weight: bold; cursor: pointer; transition: 0.2s;
+  }
+  .btn-gold { background: linear-gradient(90deg, #f59e0b, #fbbf24); color: #111; }
+  .btn-pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); color: white; }
+  .btn-green { background: #10b981; color: #052e16; }
+  .btn-small { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+  /* Call Bar */
+  .call-bar {
+    background: rgba(0,0,0,0.35); border-radius: 14px; padding: 8px 10px;
+    margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.1);
+  }
+  .call-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .call-controls { display: flex; gap: 6px; }
+  .ctrl-btn { background: #334155; color: white; padding: 5px 10px; border-radius: 8px; font-size: 12px; width: auto; }
+  .ctrl-btn.active { background: var(--green); color: #000; }
+  .video-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .cam-box {
+    min-width: 72px; height: 72px; background: #0f172a; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 2px solid #4f46e5; position: relative; overflow: hidden; font-size: 11px; text-align: center;
+  }
+  .cam-box video { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .cam-label { position: relative; z-index: 2; background: rgba(0,0,0,0.6); padding: 2px 5px; border-radius: 6px; }
+
+  /* Game Area */
+  .status-banner {
+    background: rgba(251,191,36,0.15); border: 1px solid var(--gold);
+    color: #fde68a; padding: 10px; border-radius: 12px; text-align: center;
+    font-size: 13px; font-weight: 600; margin-bottom: 10px; line-height: 1.4;
+  }
+  .players-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .parchi {
+    background: linear-gradient(145deg, #2e2a6b, #1a1744);
+    border: 2px solid rgba(255,255,255,0.15); border-radius: 14px;
+    padding: 10px; text-align: center;
+  }
+  .parchi.me { border-color: var(--gold); }
+  .role-tag {
+    display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 8px;
+    background: rgba(255,255,255,0.1); font-weight: bold; font-size: 13px;
+  }
+  .catch-btn { margin-top: 8px; background: #ef4444; color: white; padding: 6px; font-size: 12px; border-radius: 8px; }
+
+  /* Chat Box */
+  .chat-box {
+    background: rgba(15,23,42,0.85); border-radius: 14px; padding: 10px;
+    border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column;
+    height: 185px; margin-top: auto;
+  }
+  .chat-messages { flex: 1; overflow-y: auto; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { background: rgba(255,255,255,0.08); padding: 6px 10px; border-radius: 10px; max-width: 85%; word-wrap: break-word; }
+  .msg.mine { background: #4f46e5; align-self: flex-end; }
+  .msg b { color: var(--gold); font-size: 11px; display: block; }
+  .chat-input-row { display: flex; gap: 6px; margin-top: 8px; }
+  .chat-input-row input { margin: 0; padding: 8px 10px; font-size: 13px; }
+  .chat-input-row button { width: auto; padding: 0 14px; background: var(--gold); color: #000; }
+
+  .hidden { display: none !important; }
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-content {
+    background: var(--card); padding: 20px; border-radius: 16px; max-width: 400px; width: 100%;
+    border: 1px solid var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="title">👑 Raja Mantri 2.0</div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn-small" style="background:#334155;color:#fff;" onclick="toggleModal('rulesModal')">Rules ?</button>
+      <button class="btn-small" style="background:var(--gold);color:#000;" onclick="toggleModal('scoreModal')">Scores 🏆</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: LOBBY -->
+  <div id="lobbyScreen" class="card-box">
+    <h3 style="color:var(--gold); margin-bottom:4px;">Cousins Live Room</h3>
+    <p style="font-size:12px; color:#cbd5e1; margin-bottom:14px;">No App Download • Live Chat • Audio & Video Call</p>
+
+    <label style="font-size:13px;">Apna Naam Likhein:</label>
+    <input type="text" id="playerName" placeholder="Jaise: Asjad Bhai">
+
+    <button class="btn-gold" onclick="createRoom()">👑 Naya Room Banayein (Host)</button>
+
+    <div style="text-align:center; margin:12px 0; font-size:12px; color:#94a3b8;">— YA COUSIN KA ROOM JOIN KAREIN —</div>
+
+    <input type="number" id="joinCodeInput" placeholder="4-Digit Room Code (Jaise: 4821)">
+    <button class="btn-pink" onclick="joinRoom()">🔗 Room Join Karein</button>
+    <p id="connStatus" style="font-size:12px; color:#fbbf24; margin-top:10px; text-align:center;"></p>
+  </div>
+
+  <!-- SCREEN 2: WAITING & GAME ARENA -->
+  <div id="gameScreen" class="hidden" style="flex:1; display:flex; flex-direction:column;">
+    
+    <!-- AUDIO / VIDEO CALL BAR -->
+    <div class="call-bar">
+      <div class="call-top">
+        <span style="font-size:12px; font-weight:bold; color:#34d399;">🟢 Live Call (<span id="roomCodeDisplay"></span>)</span>
+        <div class="call-controls">
+          <button id="micBtn" class="ctrl-btn" onclick="toggleMedia('audio')">🎤 Mic</button>
+          <button id="camBtn" class="ctrl-btn" onclick="toggleMedia('video')">📹 Cam</button>
+        </div>
+      </div>
+      <div class="video-strip" id="videoStrip"></div>
+    </div>
+
+    <!-- INVITE & ROUND BAR -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span id="roundLabel" class="badge">Waiting Lobby</span>
+      <button class="btn-small btn-green" onclick="shareOnWhatsApp()">📲 WhatsApp Invite</button>
+    </div>
+
+    <div id="statusBanner" class="status-banner">Cousins ke join hone ka intezar hai...</div>
+
+    <!-- PARCHI CARDS -->
+    <div id="playersGrid" class="players-grid"></div>
+
+    <!-- HOST CONTROLS -->
+    <button id="hostStartBtn" class="btn-gold hidden" style="margin-bottom:8px;" onclick="hostStartRound()">🎲 Game / Agla Round Shuru Karein</button>
+
+    <!-- LIVE GROUP CHAT -->
+    <div class="chat-box">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Cousins ko message likhein..." onkeypress="if(event.key==='Enter') sendChat()">
+        <button onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RULES MODAL -->
+<div id="rulesModal" class="modal hidden" onclick="toggleModal('rulesModal')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <h3 style="color:var(--gold); margin-bottom:10px;">📜 Kaise Khelte Hain?</h3>
+    <ul style="font-size:13px; line-height:1.6; padding-left:18px; color:#e2e8f0;">
+      <li><b>👑 Raja (1000 pts):</b> Sabse pehle khulta hai.</li>
+      <li><b>🧐 Mantri (800 pts):</b> Chor ko pehchan kar pakadna hota hai. Sahi pakda toh 800 pts, galat pakda toh Chor ko 800 pts!</li>
+      <li><b>🥷 Chor (0/800 pts):</b> Jhooth bol kar khud ko bachana hota hai.</li>
+      <li><b>🛡️ Sipahi (500 pts):</b> Safe role, har round 500 pts.</li>
+      <li><b>🕵️ Jasoos (600 pts - 5+ players):</b> Kisi 1 player ki parchi chupke se dekh sakta hai.</li>
+      <li><b>🃏 Joker (400 pts - 6+ players):</b> Agar Mantri ne galti se Joker ko pakad liya toh Joker ko +1000 bonus!</li>
+    </ul>
+    <button class="btn-gold" style="margin-top:14px;" onclick="toggleModal('rulesModal')">Samajh Gaya!</button>
+  </div>
+</div>
+
+<!-- SCOREBOARD MODAL -->
+<div id="scoreModal" class="modal hidden" onclick="toggleModal('scoreModal')">
+  <div class="modal-content" onclick="event.stopPropagation()">
+    <h3 style="color:var(--gold); margin-bottom:10px;">🏆 Live Scoreboard</h3>
+    <div id="scoreList" style="font-size:14px; line-height:2;"></div>
+    <button class="btn-gold" style="margin-top:14px;" onclick="toggleModal('scoreModal')">Band Karein</button>
+  </div>
+</div>
+
+<script>
+  let peer = null;
+  let myId = '';
+  let myName = '';
+  let roomCode = '';
+  let isHost = false;
+
+  // Host state
+  let hostConns = {};
+  let serverState = {
+    started: false,
+    round: 0,
+    maxRounds: 5,
+    roundOver: false,
+    jasoosUsed: false,
+    banner: "Cousins ke join hone ka intezar hai (Kam se kam 4 players)...",
+    players: [] // { id, name, score, role, revealed }
+  };
+
+  // Client state
+  let hostConn = null;
+  let clientView = null;
+
+  // Media Call state
+  let localStream = null;
+  let micOn = false, camOn = false;
+  let activeCalls = {};
+
+  const dares = [
+    "Group call par 10 second tak murge ki awaaz nikalo! 🐓",
+    "Apne phone ki sabse ajeeb selfie WhatsApp group mein bhejo! 🤳",
+    "Agle 2 round tak har baat ke end mein 'Ji Huzoor' bolo! 🫡",
+    "Sabse bade cousin ki tarif mein 2 line shayari sunao! 🎤"
+  ];
+
+  // Auto-fill Room Code if opened via WhatsApp Invite link (?room=1234)
+  window.onload = () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('room')) {
+      document.getElementById('joinCodeInput').value = params.get('room');
+    }
+  };
+
+  function toggleModal(id) {
+    document.getElementById(id).classList.toggle('hidden');
+  }
+
+  function getName() {
+    const val = document.getElementById('playerName').value.trim();
+    if (!val) { alert("Pehle apna naam likhein!"); return null; }
+    return val;
+  }
+
+  // ================= HOST LOGIC =================
+  function createRoom() {
+    myName = getName();
+    if (!myName) return;
+    isHost = true;
+    roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+    document.getElementById('connStatus').innerText = "Room ban raha hai...";
+
+    peer = new Peer('rm2-' + roomCode);
+    peer.on('open', (id) => {
+      myId = id;
+      serverState.players = [{ id: myId, name: myName, score: 0, role: '', revealed: false }];
+      enterArena();
+      broadcastState();
+    });
+
+    peer.on('connection', (conn) => {
+      conn.on('data', (data) => handleHostReceive(conn, data));
+      conn.on('close', () => {
+        const leftPlayer = serverState.players.find(p => p.id === conn.peer);
+        delete hostConns[conn.peer];
+        serverState.players = serverState.players.filter(p => p.id !== conn.peer);
+        if (leftPlayer) broadcastChat("System", `${leftPlayer.name} ne room chhod diya.`);
+        broadcastState();
+      });
+    });
+
+    peer.on('call', handleIncomingCall);
+    peer.on('error', (err) => alert("Network error: " + err.type));
+  }
+
+  function handleHostReceive(conn, data) {
+    if (data.type === 'JOIN') {
+      hostConns[conn.peer] = conn;
+      if (!serverState.players.find(p => p.id === conn.peer)) {
+        serverState.players.push({ id: conn.peer, name: data.name, score: 0, role: '', revealed: false });
+      }
+      broadcastChat("System", `🎉 ${data.name} room mein aa gaya!`);
+      broadcastState();
+    } else if (data.type === 'CHAT') {
+      broadcastChat(data.sender, data.text);
+    } else if (data.type === 'CATCH_CHOR') {
+      processCatch(conn.peer, data.targetId);
+    } else if (data.type === 'JASOOS_PEEK') {
+      const target = serverState.players.find(p => p.id === data.targetId);
+      if (target && !serverState.jasoosUsed) {
+        serverState.jasoosUsed = true;
+        conn.send({ type: 'PEEK_RESULT', name: target.name, role: target.role });
+        broadcastState();
+      }
+    }
+  }
+
+  function hostStartRound() {
+    if (serverState.players.length < 4) {
+      alert("Khelne ke liye kam se kam 4 cousins ka room mein hona zaroori hai!");
+      return;
+    }
+    if (serverState.round >= serverState.maxRounds && serverState.roundOver) {
+      // Reset for new match
+      serverState.round = 0;
+      serverState.players.forEach(p => p.score = 0);
+    }
+
+    serverState.started = true;
+    serverState.round++;
+    serverState.roundOver = false;
+    serverState.jasoosUsed = false;
+
+    const count = serverState.players.length;
+    let roles = ["Raja", "Mantri", "Chor", "Sipahi"];
+    if (count >= 5) roles.push("Jasoos");
+    if (count >= 6) roles.push("Joker");
+    while (roles.length < count) roles.push("Sipahi");
+
+    roles.sort(() => Math.random() - 0.5);
+    serverState.players.forEach((p, i) => {
+      p.role = roles[i];
+      p.revealed = (p.role === "Raja" || p.role === "Mantri");
+    });
+
+    const raja = serverState.players.find(p => p.role === "Raja");
+    const mantri = serverState.players.find(p => p.role === "Mantri");
+    serverState.banner = `👑 ${raja.name}: "Mantri ${mantri.name}, Chor ka pata lagao!"`;
+
+    broadcastChat("System", `🎲 Round ${serverState.round}: 👑 ${raja.name} Raja aur 🧐 ${mantri.name} Mantri bane hain!`);
+    broadcastState();
+  }
+
+  function processCatch(mantriId, targetId) {
+    if (serverState.roundOver) return;
+    const mantri = serverState.players.find(p => p.id === mantriId);
+    const accused = serverState.players.find(p => p.id === targetId);
+    const chor = serverState.players.find(p => p.role === "Chor");
+    if (!mantri || mantri.role !== "Mantri" || !accused) return;
+
+    serverState.roundOver = true;
+    const caughtChor = (accused.role === "Chor");
+    const caughtJoker = (accused.role === "Joker");
+
+    serverState.players.forEach(p => {
+      if (p.role === "Raja") p.score += 1000;
+      if (p.role === "Sipahi") p.score += 500;
+      if (p.role === "Jasoos") p.score += 600;
+      if (p.role === "Mantri") p.score += caughtChor ? 800 : 0;
+      if (p.role === "Chor") p.score += caughtChor ? 0 : 800;
+      if (p.role === "Joker") p.score += caughtJoker ? 1000 : 400;
+    });
+
+    let msg = "";
+    if (caughtChor) {
+      msg = `🎉 Sahi Pakda! Mantri ${mantri.name} ne Chor ${chor.name} ko pakad liya! (+800 pts)`;
+    } else if (caughtJoker) {
+      msg = `🃏 Joker Twist! Mantri ${mantri.name} ne Joker ${accused.name} ko pakad liya! Joker ko +1000 aur Chor ${chor.name} ko +800 pts!`;
+    } else {
+      msg = `😂 Galat Pakda! ${accused.name} toh ${accused.role} tha! Asli Chor ${chor.name} ko 800 pts mile!`;
+    }
+
+    if (serverState.round >= serverState.maxRounds) {
+      const sorted = [...serverState.players].sort((a, b) => b.score - a.score);
+      const dare = dares[Math.floor(Math.random() * dares.length)];
+      msg += `\n🏆 WINNER: ${sorted[0].name} (${sorted[0].score} pts) | 😈 ${sorted[sorted.length - 1].name} ka Dare: "${dare}"`;
+    }
+
+    serverState.banner = msg;
+    broadcastChat("Result", msg);
+    broadcastState();
+  }
+
+  function broadcastState() {
+    // Send personalized view to each player (hiding others' secret roles)
+    serverState.players.forEach(receiver => {
+      const sanitizedPlayers = serverState.players.map(p => ({
+        id: p.id,
+        name: p.name,
+        score: p.score,
+        revealed: p.revealed,
+        role: (p.id === receiver.id || p.revealed || serverState.roundOver) ? p.role : "SECRET"
+      }));
+
+      const payload = {
+        type: 'STATE',
+        state: {
+          started: serverState.started,
+          round: serverState.round,
+          maxRounds: serverState.maxRounds,
+          roundOver: serverState.roundOver,
+          jasoosUsed: serverState.jasoosUsed,
+          banner: serverState.banner,
+          players: sanitizedPlayers
+        }
+      };
+
+      if (receiver.id === myId) {
+        clientView = payload.state;
+        renderGame();
+      } else if (hostConns[receiver.id]) {
+        hostConns[receiver.id].send(payload);
+      }
+    });
+  }
+
+  function broadcastChat(sender, text) {
+    const packet = { type: 'CHAT', sender, text };
+    appendChat(sender, text, sender === myName);
+    Object.values(hostConns).forEach(c => c.send(packet));
+  }
+
+  // ================= CLIENT LOGIC =================
+  function joinRoom() {
+    myName = getName();
+    if (!myName) return;
+    roomCode = document.getElementById('joinCodeInput').value.trim();
+    if (roomCode.length !== 4) { alert("4-digit Room Code sahi se dalein!"); return; }
+
+    document.getElementById('connStatus').innerText = "Room se connect ho rahe hain...";
+    peer = new Peer();
+
+    peer.on('open', (id) => {
+      myId = id;
+      hostConn = peer.connect('rm2-' + roomCode);
+      hostConn.on('open', () => {
+        hostConn.send({ type: 'JOIN', name: myName });
+        enterArena();
+      });
+      hostConn.on('data', (data) => {
+        if (data.type === 'STATE') {
+          clientView = data.state;
+          renderGame();
+        } else if (data.type === 'CHAT') {
+          if (data.sender !== myName) appendChat(data.sender, data.text, false);
+        } else if (data.type === 'PEEK_RESULT') {
+          alert(`🕵️ Jasoos Power: ${data.name} ki parchi "${data.role}" hai!`);
+        }
+      });
+      hostConn.on('close', () => alert("Host ne room band kar diya!"));
+    });
+
+    peer.on('call', handleIncomingCall);
+    peer.on('error', () => {
+      document.getElementById('connStatus').innerText = "❌ Room nahi mila! Code check karein.";
+    });
+  }
+
+  function enterArena() {
+    document.getElementById('lobbyScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.remove('hidden');
+    document.getElementById('roomCodeDisplay').innerText = `Room #${roomCode}`;
+  }
+
+  function sendChat() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    inp.value = '';
+    if (isHost) {
+      broadcastChat(myName, txt);
+    } else if (hostConn) {
+      appendChat(myName, txt, true);
+      hostConn.send({ type: 'CHAT', sender: myName, text: txt });
+    }
+  }
+
+  function appendChat(sender, text, isMine) {
+    const box = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg' + (isMine ? ' mine' : '');
+    div.innerHTML = `<b>${sender}</b>${text}`;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function triggerCatch(targetId) {
+    if (isHost) processCatch(myId, targetId);
+    else hostConn.send({ type: 'CATCH_CHOR', targetId });
+  }
+
+  function triggerPeek(targetId) {
+    if (isHost) {
+      const target = serverState.players.find(p => p.id === targetId);
+      serverState.jasoosUsed = true;
+      alert(`🕵️ Jasoos Power: ${target.name} ki parchi "${target.role}" hai!`);
+      broadcastState();
+    } else {
+      hostConn.send({ type: 'JASOOS_PEEK', targetId });
+    }
+  }
+
+  function getRoleIcon(role) {
+    const icons = { Raja: "👑", Mantri: "🧐", Chor: "🥷", Sipahi: "🛡️", Jasoos: "🕵️", Joker: "🃏" };
+    return icons[role] || "🎴";
+  }
+
+  function renderGame() {
+    if (!clientView) return;
+    const me = clientView.players.find(p => p.id === myId);
+    const amIMantri = me && me.role === "Mantri";
+    const amIJasoos = me && me.role === "Jasoos";
+
+    document.getElementById('roundLabel').innerText = clientView.started
+      ? `Round ${clientView.round} / ${clientView.maxRounds}`
+      : `Players: ${clientView.players.length}`;
+    document.getElementById('statusBanner').innerText = clientView.banner;
+
+    // Host Start / Next Round Button
+    const hostBtn = document.getElementById('hostStartBtn');
+    if (isHost && (!clientView.started || clientView.roundOver)) {
+      hostBtn.classList.remove('hidden');
+      hostBtn.innerText = !clientView.started
+        ? `🎲 Game Shuru Karein (${clientView.players.length} Players)`
+        : (clientView.round < clientView.maxRounds ? "➡️ Agla Round Shuru Karein" : "🔄 Naya Match Khelein");
+    } else {
+      hostBtn.classList.add('hidden');
+    }
+
+    // Render Parchis
+    const grid = document.getElementById('playersGrid');
+    grid.innerHTML = '';
+    clientView.players.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'parchi' + (p.id === myId ? ' me' : '');
+      const roleText = !clientView.started
+        ? "⏳ Ready"
+        : (p.role === "SECRET" ? "🎴 Secret Parchi" : `${getRoleIcon(p.role)} ${p.role}`);
+
+      let btn = '';
+      if (clientView.started && !clientView.roundOver && p.role === "SECRET" && p.id !== myId) {
+        if (amIMantri) {
+          btn = `<button class="catch-btn" onclick="triggerCatch('${p.id}')">👉 Ye Chor Hai!</button>`;
+        } else if (amIJasoos && !clientView.jasoosUsed) {
+          btn = `<button class="catch-btn" style="background:#8b5cf6;" onclick="triggerPeek('${p.id}')">🕵️ Parchi Dekho</button>`;
+        }
+      }
+
+      div.innerHTML = `
+        <div style="font-weight:bold; font-size:14px;">${p.name} ${p.id === myId ? '(You)' : ''}</div>
+        <div style="font-size:11px; color:#94a3b8;">Points: ${p.score}</div>
+        <div class="role-tag">${roleText}</div>
+        ${btn}
+      `;
+      grid.appendChild(div);
+    });
+
+    // Update Scoreboard Modal
+    const sorted = [...clientView.players].sort((a, b) => b.score - a.score);
+    document.getElementById('scoreList').innerHTML = sorted.map((p, i) =>
+      `<div>${i + 1}. <b>${p.name}</b> — <span style="color:var(--gold);">${p.score} pts</span></div>`
+    ).join('');
+
+    updateCallStrip();
+  }
+
+  function shareOnWhatsApp() {
+    const baseUrl = window.location.href.split('?')[0];
+    const inviteLink = `${baseUrl}?room=${roomCode}`;
+    const text = `👑 *Raja Mantri 2.0* khelne aao! Koi app download nahi karni.\n\n🔑 Room Code: *${roomCode}*\n🔗 Direct Link: ${inviteLink}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+  }
+
+  // ================= LIVE AUDIO / VIDEO CALL (WEBRTC) =================
+  function updateCallStrip() {
+    if (!clientView) return;
+    const strip = document.getElementById('videoStrip');
+    clientView.players.forEach(p => {
+      if (!document.getElementById('cam-' + p.id)) {
+        const box = document.createElement('div');
+        box.className = 'cam-box';
+        box.id = 'cam-' + p.id;
+        box.innerHTML = `<span class="cam-label">${p.name}</span>`;
+        strip.appendChild(box);
+      }
+    });
+  }
+
+  async function toggleMedia(type) {
+    try {
+      if (type === 'audio') micOn = !micOn;
+      if (type === 'video') camOn = !camOn;
+
+      if (micOn || camOn) {
+        if (localStream) localStream.getTracks().forEach(t => t.stop());
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: micOn, video: camOn });
+        attachStreamToBox(myId, localStream, true);
+
+        // Call all connected cousins with updated stream
+        if (clientView) {
+          clientView.players.forEach(p => {
+            if (p.id !== myId) {
+              const call = peer.call(p.id, localStream);
+              if (call) {
+                call.on('stream', (remStream) => attachStreamToBox(p.id, remStream, false));
+              }
+            }
+          });
+        }
+      } else {
+        if (localStream) localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+        const myBox = document.getElementById('cam-' + myId);
+        if (myBox) {
+          const v = myBox.querySelector('video');
+          if (v) v.remove();
+        }
+      }
+
+      document.getElementById('micBtn').classList.toggle('active', micOn);
+      document.getElementById('camBtn').classList.toggle('active', camOn);
+    } catch (e) {
+      micOn = false; camOn = false;
+      alert("Browser settings se Mic/Camera permission allow karein.");
+    }
+  }
+
+  function handleIncomingCall(call) {
+    call.answer(localStream || undefined);
+    call.on('stream', (remoteStream) => {
+      attachStreamToBox(call.peer, remoteStream, false);
+    });
+  }
+
+  function attachStreamToBox(peerId, stream, isMuted) {
+    updateCallStrip();
+    const box = document.getElementById('cam-' + peerId);
+    if (!box) return;
+    let vid = box.querySelector('video');
+    if (!vid) {
+      vid = document.createElement('video');
+      vid.autoplay = true;
+      vid.playsInline = true;
+      box.appendChild(vid);
+    }
+    vid.muted = isMuted;
+    vid.srcObject = stream;
+  }
+</script>
+</body>
+</html>
